@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Словарь рунглиша</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e2a4a, #2d1b4e 60%, #4a1e3a);
+    color: #eaeaf0; min-height: 100vh; padding: 20px;
+  }
+  header { text-align: center; padding: 50px 10px 10px; }
+  h1 {
+    font-size: 3em; letter-spacing: 0.5px; line-height: 1.1;
+    background: linear-gradient(90deg, #6ee7ff, #b78bff, #ff8ab3);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  @media (max-width: 600px) { h1 { font-size: 2.2em; } }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  .top-bar {
+    display: flex; gap: 10px; justify-content: center; align-items: center;
+    max-width: 560px; margin: 30px auto 18px;
+  }
+  .top-bar input[type=text] {
+    flex: 1; padding: 13px 18px; border-radius: 12px; border: 1px solid #3d4460;
+    background: #161b2e; color: #eaeaf0; font-size: 1em; outline: none;
+  }
+  .top-bar input[type=text]:focus { border-color: #6ee7ff; }
+  .add-btn {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 12px; border: none; cursor: pointer;
+    background: linear-gradient(90deg, #6ee7ff, #b78bff); color: #10131f;
+    font-size: 1.6em; font-weight: 700; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: 0.2s;
+  }
+  .add-btn:hover { opacity: 0.85; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 30px; }
+  .chip {
+    padding: 9px 15px; border-radius: 20px; border: 1px solid #3d4460;
+    background: #161b2e; color: #b8bdd0; cursor: pointer; font-size: 0.85em;
+    transition: 0.2s; user-select: none;
+  }
+  .chip:hover { border-color: #6ee7ff; color: #fff; }
+  .chip.active { background: linear-gradient(90deg, #6ee7ff, #b78bff); color: #10131f; font-weight: 600; border: none; }
+
+  .add-form {
+    display: none; max-width: 760px; margin: 0 auto 25px; padding: 20px;
+    background: rgba(255,255,255,0.05); border: 1px solid #3d4460; border-radius: 16px;
+  }
+  .add-form.open { display: block; }
+  .add-form h3 { color: #b78bff; margin-bottom: 14px; font-size: 1.05em; text-align: center; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .form-grid input, .form-grid select {
+    padding: 11px 14px; border-radius: 10px; border: 1px solid #3d4460;
+    background: #161b2e; color: #eaeaf0; font-size: 0.95em; outline: none; width: 100%;
+  }
+  .form-grid input:focus, .form-grid select:focus { border-color: #6ee7ff; }
+  .form-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: center; }
+  .save-btn {
+    padding: 11px 24px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(90deg, #6ee7ff, #b78bff); color: #10131f; font-weight: 700;
+  }
+  .cancel-btn {
+    padding: 11px 24px; border-radius: 10px; border: 1px solid #3d4460;
+    background: transparent; color: #b8bdd0; cursor: pointer;
+  }
+  .form-msg { text-align: center; margin-top: 10px; font-size: 0.88em; min-height: 1.2em; color: #4ade80; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .card {
+    background: rgba(255,255,255,0.04); border: 1px solid #2f3550; border-radius: 16px;
+    padding: 18px; transition: 0.2s; position: relative;
+  }
+  .card:hover { transform: translateY(-4px); border-color: #6ee7ff; background: rgba(110,231,255,0.06); }
+  .word { font-size: 1.35em; font-weight: 700; color: #6ee7ff; }
+  .badge {
+    display: inline-block; font-size: 0.6em; padding: 2px 8px; border-radius: 8px;
+    background: rgba(183,139,255,0.2); color: #b78bff; margin-left: 6px; vertical-align: middle;
+  }
+  .del {
+    position: absolute; top: 10px; right: 12px; background: none; border: none;
+    color: #7a8098; cursor: pointer; font-size: 1.2em; line-height: 1;
+  }
+  .del:hover { color: #f87171; }
+  .origin { font-size: 0.8em; color: #8a90a8; margin: 4px 0 10px; font-style: italic; }
+  .meaning { font-size: 0.95em; line-height: 1.4; margin-bottom: 10px; }
+  .example { font-size: 0.85em; color: #b78bff; border-left: 3px solid #b78bff; padding-left: 10px; }
+  .empty { text-align: center; color: #7a8098; padding: 40px; grid-column: 1/-1; }
+
+  .quiz-box {
+    background: rgba(255,255,255,0.05); border: 1px solid #3d4460; border-radius: 20px;
+    padding: 28px; text-align: center; margin-bottom: 40px;
+  }
+  .quiz-box h2 { color: #ff8ab3; margin-bottom: 6px; }
+  .quiz-hint { color: #8a90a8; font-size: 0.9em; margin-bottom: 20px; }
+  .quiz-word { font-size: 2em; font-weight: 700; color: #6ee7ff; margin-bottom: 20px; }
+  .quiz-opts { display: grid; gap: 10px; max-width: 520px; margin: 0 auto; }
+  .quiz-opts button {
+    padding: 14px; border-radius: 12px; border: 1px solid #3d4460; background: #161b2e;
+    color: #eaeaf0; font-size: 0.95em; cursor: pointer; transition: 0.15s; text-align: left;
+  }
+  .quiz-opts button:hover:not(:disabled) { border-color: #b78bff; }
+  .quiz-opts button.right { background: #1d5c3a; border-color: #4ade80; }
+  .quiz-opts button.wrong { background: #5c1d2a; border-color: #f87171; }
+  .quiz-score { margin-top: 18px; color: #b8bdd0; font-size: 0.95em; }
+  .quiz-next {
+    margin-top: 16px; padding: 12px 28px; border-radius: 12px; border: none; cursor: pointer;
+    background: linear-gradient(90deg, #6ee7ff, #b78bff); color: #10131f; font-weight: 700;
+    font-size: 0.95em; display: none;
+  }
+  .quiz-next.show { display: inline-block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Словарь рунглиша</h1>
+  </header>
+
+  <div class="top-bar">
+    <input type="text" id="search" placeholder="Поиск слова...">
+    <button class="add-btn" id="addBtn" title="Добавить слово">+</button>
+  </div>
+
+  <div class="chips">
+    <div class="chip active" data-cat="all">Все</div>
+    <div class="chip" data-cat="Гейминг">Гейминг</div>
+    <div class="chip" data-cat="Соцсети">Соцсети</div>
+    <div class="chip" data-cat="IT и работа">IT и работа</div>
+    <div class="chip" data-cat="Мемы">Мемы</div>
+    <div class="chip" data-cat="Повседневное">Повседневное</div>
+  </div>
+
+  <div class="add-form" id="addForm">
+    <h3>Добавить слово в словарь</h3>
+    <div class="form-grid">
+      <input type="text" id="fWord" placeholder="Слово (например: топ)">
+      <input type="text" id="fOrigin" placeholder="Откуда пришло (например: top)">
+      <select id="fCat">
+        <option>Гейминг</option>
+        <option>Соцсети</option>
+        <option>IT и работа</option>
+        <option>Мемы</option>
+        <option>Повседневное</option>
+      </select>
+      <input type="text" id="fMeaning" placeholder="Значение (например: лучшее, высшая оценка)">
+      <input type="text" id="fExample" placeholder="Пример: этот трек — топ">
+    </div>
+    <div class="form-actions">
+      <button class="save-btn" id="saveWord">Сохранить</button>
+      <button class="cancel-btn" id="cancelWord">Отмена</button>
+    </div>
+    <div class="form-msg" id="formMsg"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="quiz-box">
+    <h2>Проверь себя</h2>
+    <div class="quiz-hint">Выбери правильное значение слова</div>
+    <div class="quiz-word" id="quizWord">—</div>
+    <div class="quiz-opts" id="quizOpts"></div>
+    <div class="quiz-score" id="quizScore">Счёт: 0 / 0</div>
+    <button class="quiz-next" id="quizNext">Следующее слово</button>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  {w:"краш", o:"crush", c:"Соцсети", m:"Человек, который очень нравится, предмет симпатии.", e:"Он мой краш с седьмого класса."},
+  {w:"лайк", o:"like", c:"Соцсети", m:"Отметка «нравится» под постом или фото.", e:"Поставь лайк, если согласен."},
+  {w:"хайп", o:"hype", c:"Соцсети", m:"Ажиотаж, шумиха вокруг чего-либо.", e:"Вокруг этого фильма раздули хайп."},
+  {w:"кринж", o:"cringe", c:"Мемы", m:"Чувство неловкости, стыда за чьи-то действия.", e:"Это видео — чистый кринж."},
+  {w:"вайб", o:"vibe", c:"Повседневное", m:"Атмосфера, настроение, ощущение от чего-либо.", e:"У этой песни очень летний вайб."},
+  {w:"рофл", o:"rofl (rolling on the floor laughing)", c:"Мемы", m:"Шутка, прикол; смех.", e:"Да это был рофл, не принимай всерьёз."},
+  {w:"го", o:"go", c:"Гейминг", m:"Призыв начинать, идти, действовать.", e:"Го в новую катку!"},
+  {w:"катка", o:"от русск. «катать» (играть) + суффикс -к-", c:"Гейминг", m:"Один игровой матч, партия в игре.", e:"Сыграем ещё одну катку?"},
+  {w:"имба", o:"imba (imbalance)", c:"Гейминг", m:"Что-то слишком сильное, несбалансированное в игре.", e:"Этот персонаж — имба, его надо нерфить."},
+  {w:"нерф", o:"nerf", c:"Гейминг", m:"Ослабление персонажа или оружия в игре.", e:"Разработчики выкатили нерф винтовки."},
+  {w:"бафф", o:"buff", c:"Гейминг", m:"Усиление персонажа или предмета в игре.", e:"После патча маг получил бафф."},
+  {w:"лут", o:"loot", c:"Гейминг", m:"Добыча, награда, выпавшая в игре.", e:"С босса упал хороший лут."},
+  {w:"гриндить", o:"grind", c:"Гейминг", m:"Долго и монотонно повторять действия ради прогресса.", e:"Пришлось гриндить ресурсы три часа."},
+  {w:"чекнуть", o:"check", c:"Повседневное", m:"Проверить, посмотреть.", e:"Чекни, пожалуйста, сообщения."},
+  {w:"гоу", o:"go", c:"Повседневное", m:"Пойдём, поехали (вариант «го»).", e:"Гоу на улицу, погода класс."},
+  {w:"сорян", o:"sorry", c:"Повседневное", m:"Извини, прости.", e:"Сорян, я не успел ответить."},
+  {w:"плиз", o:"please", c:"Повседневное", m:"Пожалуйста, прошу.", e:"Скинь конспект, плиз."},
+  {w:"изи", o:"easy", c:"Мемы", m:"Легко, просто.", e:"Контрольная была изи."},
+  {w:"хай", o:"hi", c:"Повседневное", m:"Привет.", e:"Хай, как дела?"},
+  {w:"бай", o:"bye", c:"Повседневное", m:"Пока, до связи.", e:"Всё, я спать, бай."},
+  {w:"омг", o:"OMG (oh my god)", c:"Мемы", m:"Выражение удивления или шока.", e:"ОМГ, ты это видел?"},
+  {w:"лол", o:"LOL (laughing out loud)", c:"Мемы", m:"Смешно, громко смеюсь.", e:"Лол, я думал, ты серьёзно."},
+  {w:"фейк", o:"fake", c:"Соцсети", m:"Подделка, ложная информация или фальшивый аккаунт.", e:"Этот аккаунт — фейк."},
+  {w:"репост", o:"repost", c:"Соцсети", m:"Повторная публикация чужого поста.", e:"Сделай репост, чтобы помочь найти хозяина."},
+  {w:"сториз", o:"stories", c:"Соцсети", m:"Короткие фото- и видеозаписи, исчезающие через сутки.", e:"Она выложила сториз с концерта."},
+  {w:"контент", o:"content", c:"Соцсети", m:"Содержание, наполнение (тексты, фото, видео).", e:"Он делает качественный контент про игры."},
+  {w:"челлендж", o:"challenge", c:"Соцсети", m:"Задание, вызов, испытание для участников.", e:"Запустили новый челлендж с танцами."},
+  {w:"дедлайн", o:"deadline", c:"IT и работа", m:"Крайний срок сдачи работы.", e:"Дедлайн по проекту — в пятницу."},
+  {w:"митинг", o:"meeting", c:"IT и работа", m:"Рабочая встреча, совещание (онлайн или офлайн).", e:"У нас митинг по проекту в три."},
+  {w:"апдейт", o:"update", c:"IT и работа", m:"Обновление программы или информации.", e:"Вышел крупный апдейт приложения."},
+  {w:"баг", o:"bug", c:"IT и работа", m:"Ошибка, сбой в программе.", e:"Нашли баг в мобильной версии."},
+  {w:"фикс", o:"fix", c:"IT и работа", m:"Исправление, починка.", e:"Разработчик выпустил фикс ошибки."},
+  {w:"деплой", o:"deploy", c:"IT и работа", m:"Выкладка, развёртывание готового кода на сервере.", e:"Деплой назначен на вечер."},
+  {w:"юзать", o:"use", c:"IT и работа", m:"Использовать, применять.", e:"Я юзаю этот редактор уже год."},
+  {w:"загуглить", o:"Google + русск. приставка и суффикс", c:"IT и работа", m:"Найти информацию в поисковике.", e:"Не знаешь — загугли."},
+  {w:"скроллить", o:"scroll", c:"Повседневное", m:"Листать ленту или страницу вниз.", e:"Я час скроллил ленту и ничего не делал."},
+  {w:"чекать", o:"check", c:"Повседневное", m:"Проверять что-либо регулярно.", e:"Я чекаю почту каждые полчаса."},
+  {w:"мэтч", o:"match", c:"Соцсети", m:"Взаимная симпатия в приложении знакомств.", e:"У нас с ней мэтч!"},
+  {w:"буст", o:"boost", c:"Соцсети", m:"Усиление, продвижение, ускорение.", e:"Купил буст для профиля."},
+  {w:"топ", o:"top", c:"Повседневное", m:"Лучшее, высшая оценка, восторг.", e:"Этот трек — топ."},
+  {w:"хейтер", o:"hater", c:"Соцсети", m:"Тот, кто постоянно критикует и осуждает других.", e:"У него полно хейтеров в комментариях."},
+  {w:"флексить", o:"flex", c:"Мемы", m:"Хвастаться, показывать себя.", e:"Он любит флексить новыми кроссовками."},
+  {w:"шеймить", o:"shame", c:"Соцсети", m:"Стыдить, осуждать публично.", e:"Не надо шеймить человека за вкусы."},
+  {w:"токсик", o:"toxic", c:"Мемы", m:"Токсичный человек, отравляющий общение.", e:"Он какой-то токсик, не хочу с ним играть."},
+  {w:"войс", o:"voice", c:"Гейминг", m:"Голосовой чат.", e:"Зайди в войс, обсудим тактику."},
+  {w:"пруф", o:"proof", c:"Мемы", m:"Доказательство, подтверждение.", e:"Скинь пруф, что это правда."},
+  {w:"скип", o:"skip", c:"Повседневное", m:"Пропустить, пролистнуть.", e:"Я скипнул эту рекламу."},
+  {w:"френд", o:"friend", c:"Соцсети", m:"Друг, подписчик в соцсети.", e:"Добавь меня во френды."},
+  {w:"апгрейд", o:"upgrade", c:"IT и работа", m:"Улучшение, обновление до лучшей версии.", e:"Пора сделать апгрейд ноутбука."},
+  {w:"фидбек", o:"feedback", c:"IT и работа", m:"Обратная связь, отзыв.", e:"Оставь фидбек по проекту."},
+  {w:"брейншторм", o:"brainstorm", c:"IT и работа", m:"Мозговой штурм, генерация идей.", e:"Устроим брейншторм по названию."},
+  {w:"оффтоп", o:"offtop", c:"Соцсети", m:"Сообщение не по теме обсуждения.", e:"Сорян за оффтоп, но вопрос важный."},
+  {w:"холивар", o:"holy war", c:"Мемы", m:"Бесконечный спор, ссора на форуме.", e:"В комментах разгорелся холивар."},
+  {w:"скилл", o:"skill", c:"Гейминг", m:"Навык, умение в игре.", e:"У него отличный скилл на снайпере."},
+  {w:"гайд", o:"guide", c:"Гейминг", m:"Руководство, инструкция.", e:"Нашёл гайд по этому боссу."},
+  {w:"патч", o:"patch", c:"Гейминг", m:"Обновление игры, исправляющее баланс и баги.", e:"После патча всё поменялось."},
+  {w:"стрим", o:"stream", c:"Соцсети", m:"Прямая трансляция в интернете.", e:"Вечером будет стрим по игре."},
+  {w:"донатить", o:"donate", c:"Соцсети", m:"Поддерживать деньгами автора, стримера.", e:"Я задонатил стримеру на новый микрофон."},
+  {w:"тайминг", o:"timing", c:"Повседневное", m:"Удачное время, расчёт по времени.", e:"Идеальный тайминг для старта."},
+  {w:"линк", o:"link", c:"IT и работа", m:"Ссылка.", e:"Скинь линк на статью."}
+];
+
+/* ---------- Пользовательские слова ---------- */
+let userWords = [];
+try {
+  const saved = localStorage.getItem('runglish_user');
+  if (saved) userWords = JSON.parse(saved) || [];
+} catch (e) { userWords = []; }
+
+function saveUserWords() {
+  try { localStorage.setItem('runglish_user', JSON.stringify(userWords)); } catch (e) {}
+}
+
+function allWords() { return WORDS.concat(userWords); }
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- Рендер сетки ---------- */
+const grid = document.getElementById('grid');
+const search = document.getElementById('search');
+let activeCat = 'all';
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  const list = allWords().filter(x =>
+    (activeCat === 'all' || x.c === activeCat) &&
+    (x.w.toLowerCase().includes(q) || x.m.toLowerCase().includes(q) || x.o.toLowerCase().includes(q))
+  );
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">Ничего не найдено. Попробуй другое слово.</div>';
+    return;
+  }
+  grid.innerHTML = list.map(x => `
+    <div class="card">
+      ${x.user ? `<button class="del" data-id="${x.id}" title="Удалить">×</button>` : ''}
+      <div class="word">${esc(x.w)}${x.user ? '<span class="badge">моё</span>' : ''}</div>
+      <div class="origin">← ${esc(x.o)} · ${esc(x.c)}</div>
+      <div class="meaning">${esc(x.m)}</div>
+      <div class="example">«${esc(x.e)}»</div>
+    </div>`).join('');
+
+  grid.querySelectorAll('.del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      userWords = userWords.filter(v => String(v.id) !== btn.dataset.id);
+      saveUserWords();
+      render();
+    });
+  });
+}
+
+search.addEventListener('input', render);
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeCat = chip.dataset.cat;
+    render();
+  });
+});
+
+/* ---------- Форма добавления ---------- */
+const addBtn = document.getElementById('addBtn');
+const addForm = document.getElementById('addForm');
+const formMsg = document.getElementById('formMsg');
+
+addBtn.addEventListener('click', () => {
+  addForm.classList.toggle('open');
+  formMsg.textContent = '';
+});
+
+document.getElementById('cancelWord').addEventListener('click', () => {
+  addForm.classList.remove('open');
+});
+
+document.getElementById('saveWord').addEventListener('click', () => {
+  const w = document.getElementById('fWord').value.trim();
+  const o = document.getElementById('fOrigin').value.trim();
+  const c = document.getElementById('fCat').value;
+  const m = document.getElementById('fMeaning').value.trim();
+  const e = document.getElementById('fExample').value.trim();
+
+  if (!w || !m) {
+    formMsg.style.color = '#f87171';
+    formMsg.textContent = 'Заполни хотя бы слово и значение.';
+    return;
+  }
+
+  userWords.push({
+    id: String(Date.now()),
+    w: w, o: o || '—', c: c, m: m, e: e || 'Пример не указан', user: true
+  });
+  saveUserWords();
+
+  document.getElementById('fWord').value = '';
+  document.getElementById('fOrigin').value = '';
+  document.getElementById('fMeaning').value = '';
+  document.getElementById('fExample').value = '';
+
+  formMsg.style.color = '#4ade80';
+  formMsg.textContent = 'Слово добавлено! Оно появилось в словаре.';
+  render();
+});
+
+render();
+
+/* ---------- КВИЗ ---------- */
+const quizWord = document.getElementById('quizWord');
+const quizOpts = document.getElementById('quizOpts');
+const quizScore = document.getElementById('quizScore');
+const quizNext = document.getElementById('quizNext');
+let correct = 0, total = 0, current = null, answered = false;
+
+function shuffle(a) { return a.sort(() => Math.random() - 0.5); }
+
+function newQuestion() {
+  const pool = allWords();
+  if (pool.length < 4) return;
+  answered = false;
+  quizNext.classList.remove('show');
+  current = pool[Math.floor(Math.random() * pool.length)];
+  quizWord.textContent = current.w;
+  const others = shuffle(pool.filter(x => x.w !== current.w)).slice(0, 3);
+  const opts = shuffle([current, ...others]);
+  quizOpts.innerHTML = '';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = o.m;
+    b.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
+      total++;
+      if (o.w === current.w) {
+        correct++;
+        b.classList.add('right');
+      } else {
+        b.classList.add('wrong');
+        [...quizOpts.children].forEach(btn => {
+          if (btn.textContent === current.m) btn.classList.add('right');
+        });
+      }
+      quizScore.textContent = `Счёт: ${correct} / ${total}`;
+      quizNext.classList.add('show');
+    });
+    quizOpts.appendChild(b);
+  });
+}
+
+quizNext.addEventListener('click', newQuestion);
+newQuestion();
+</script>
+</body>
+</html>
